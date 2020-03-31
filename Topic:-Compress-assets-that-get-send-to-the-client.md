@@ -8,7 +8,7 @@ There are many packages out there that allow for compression, like [Compress Bro
 
 You might be wondering why...
 
-_**`Compress Brotli:`**_ Only has support for brotli compression and that's a problem since [brotli isn't supported on all browsers](https://caniuse.com/#feat=brotli) and not all servers support brotli encoding headers. We also need GZIP as a fallback.
+_**`Compress Brotli:`**_ Only has support for brotli compression and that's a problem since [brotli isn't supported on all browsers](https://caniuse.com/#feat=brotli) and not all servers support brotli encoding headers. We need GZIP as a fallback.
 
 _**`Node GZIP:`**_ Doesn't support Brotli compression
 
