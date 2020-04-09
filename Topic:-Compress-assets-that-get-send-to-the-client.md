@@ -38,9 +38,54 @@ In the server file, `server.js`, I added the line underneath.
 app.get(['*.js', '*.css'], serve.serveContentTypes)
 ```
 
-which calls the exported function `serveContentTypes`, which is nicely put in `serve.js` in the `middleware` folder.
+It sends all served CSS and JavaScript files to the declared function `serveContentTypes`, which is exported nicely from `serve.js` that's placed in the `middleware` folder.
 
 ```JavaScript
+exports.serveContentTypes = (req, res, next) => {
+   ...
+}
+```
+
+First we have to check the accepted [encoding headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Encoding), because we have to know if `brotli` and `gzip` are supported.
+
+```JavaScript
+const encoding = req.headers['accept-encoding']
+```
+
+Most of the time `encondig` will result in `gzip, deflate, br`. `br` is short for `brotli`.
+
+After that we check the extension of the given files, so we can later set the correct [Content Type](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Type).
+
+```JavaScript
+const extensionIndex = req.originalUrl.lastIndexOf('.')
+const extension = req.originalUrl.slice(extensionIndex)
+```
+
+`extension` will result in `.js` or `.css`.
+
+Now we check if Brotli or gZIP are supported. Brotli files have priority, they will be served if supported, otherwise gZIP files. If neither are supported (which is unlikely nowadays), the regular file will be served.
+
+```JavaScript
+if (encoding && encoding.includes('br')) {
+  req.url = `${req.url}.br`
+  res.set('Content-Encoding', 'br')
+} else if (encoding && encoding.includes('gzip')) {
+  req.url = `${req.url}.gz`
+  res.set('Content-Encoding', 'gzip')
+}
+
+```
+The request URL is set with the compressed file extension `.br` or `.gz`. Afterwards the [Content Encoding](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Encoding) header is set.
+
+Lastly we set the [Content Type](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Type) for the given extension.
+
+```JavaScript
+res.set('Content-Type', extension === '.js' ? 'text/javascript' : 'text/css')
+```
+
+The full code looks like this:
+
+```javascript
 exports.serveContentTypes = (req, res, next) => {
   const encoding = req.headers['accept-encoding']
   const extensionIndex = req.originalUrl.lastIndexOf('.')
@@ -58,3 +103,5 @@ exports.serveContentTypes = (req, res, next) => {
   next()
 }
 ```
+
+### Results comparison
