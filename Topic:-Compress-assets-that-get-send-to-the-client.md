@@ -1,6 +1,6 @@
 ## Made by: Menno
 
-_Instead of compressing [assets on the fly](https://whatis.techtarget.com/definition/on-the-fly), I decided to pre-compress assets with [Brotli](https://brotli.org/) and [GZIP](https://www.gzip.org/) and write a middleware function that will serve the compressed files. Only HTML is compressed on the fly._
+_Instead of compressing [assets on the fly](https://whatis.techtarget.com/definition/on-the-fly), I decided to pre-compress assets with [Brotli](https://brotli.org/) and [GZIP](https://www.gzip.org/) and write a middleware function that will serve the compressed files. HTML is compressed on the fly._
 ***
 
 ### Compression
