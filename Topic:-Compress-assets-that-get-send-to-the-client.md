@@ -124,5 +124,3 @@ exports.serveContentTypes = (req, res, next) => {
 ### Results comparison
 
 ![Compression bar chart](https://github.com/Mennauu/pt-team-19-20/blob/development/docs/compression-chart.png?raw=true)
-
-![Compression table](https://github.com/Mennauu/pt-team-19-20/blob/development/docs/compression-table.jpg?raw=true)
