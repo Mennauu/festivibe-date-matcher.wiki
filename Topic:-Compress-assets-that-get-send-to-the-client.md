@@ -1,7 +1,9 @@
 ## Made by: Menno
 
-_Instead of compressing assets on the fly, I decided to pre-compress assets with [brotli](https://brotli.org/) and [GZIP](https://www.gzip.org/) and write a middleware function that will serve the compressed files._
+_Instead of compressing [assets on the fly](https://whatis.techtarget.com/definition/on-the-fly), I decided to pre-compress assets with [brotli](https://brotli.org/) and [GZIP](https://www.gzip.org/) and write a middleware function that will serve the compressed files. Only HTML is compressed on the fly._
 ***
+
+### Compression
 
 
 ### Pre-compression
@@ -105,3 +107,4 @@ exports.serveContentTypes = (req, res, next) => {
 ```
 
 ### Results comparison
+
