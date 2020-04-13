@@ -57,3 +57,209 @@ Festival Fans uses a technique to enrich their events with more data for search 
 ```
 
 ### Data scraping
+
+Now that I found out about the data of Festival Fans, I had to think about a solution to get this data into my server. I had to scrape the script tags from the pages and parse them to useful data. Scraping data can be done in several ways. I found 2 solutions which I could use:
+* Cheerio with Axios
+* Puppeteer
+
+#### Cheerio with Axios
+The first method I found was a combination of two packages. Axios is used to get the source code from an external link. With Cheerio, it could be possible to get the data I wanted. The way you can get the data out of the Axios call is with a syntax based on jQuery. I never experimented with jQuery before, and I was actually hoping to never having to. Nowadays, jQuery belongs to the #oldManStack, and I don’t wanted to start learning a syntax which I would never use again.
+
+#### Puppeteer
+The second solution I found was Puppeteer.
+> Puppeteer is a Node library which provides a high-level API to control headless Chrome or Chromium over the DevTools Protocol. It can also be configured to use full (non-headless) Chrome or Chromium.
+
+One of the cool things about this description is the word _headless_.
+Using a headless browsers means that you are browsing the web without a Graphic User Interface. At first, Axios & Cheerio could do the same thing as Puppeteer, retrieve data. Puppeteer has actually some more benefits. Since it was using a headless browser, websites can harder detect if you are a robot or not. Also some cool features of Puppeteer are:
+*	Generate screenshots and PDFs of pages.
+* Crawl a SPA (Single-Page Application) and generate pre-rendered content (i.e. "SSR" (Server-Side Rendering)).
+* Automate form submission, UI testing, keyboard input, etc.
+
+You can create tasks for puppeteer to click through certain pages, to find the data you want. Puppeteer is created by Google developers, which tells me the code is validated.
+This convinced me to use Puppeteer over Axios with Cheerio.
+
+
+### Daily updates
+
+I wanted to create something that would fetch the data at a certain time the day. The festival data I would scrape from the Festival Fans page is based on the last 5 results. I wanted to update this daily. After some research, I found out a technique which lets me do this.
+
+This technique was called a Cron Job. A Cron job makes it possible to set a certain time or day to run a function. This function will run at the times the cron job is activated. After reading the documentation, I figured out how to use this technique. 
+``` javascript
+// Job starts when clock hits the 0 hour, the 0 minute
+const job = cron.job('0 0 * * *', () => {
+  setFestivalData()
+})
+export default job.start()
+```	
+The cron.job() function has a parameter, and a function which will be executed. The executed function can be anything, but the parameter has some rules coming with it.
+For example:
+``` javascript
+const job = cron.job(‘1 2 3 4 5’, () => {
+
+// A = 1 = minute of the hour, (**:01)
+// B = 2 = hour of the day, (02:01)
+// C = 3 = day of the month, (3th day, 02:01)
+// D = 4 = month of the year, (3th of April, 02:01)
+// E = 5 = day of the week, which is overwritten by the previous parameters
+```
+With the parameter ```const job = cron.job('0 0 * * *’``` I make sure the cron.job starts every day at 00:00
+
+## The understanding
+
+The code starts with:
+```javascript
+import cron from 'cron'
+import puppeteer from 'puppeteer'
+
+import musicGenres from '../../data/genres.json'
+import Festival from '../../database/models/festival.js'
+```
+
+First I import cron and Puppeteer, both from NPM. These two packages will be used to schedule a function and to scrape a website.
+
+After that I import a JSON file, named as musicGenres. This file contains all the genres we use in FestiVibe, and do correspond with the genres used by Festival Fans. After that I import the **Mongoose** schema, to update the database. I will come back to this later on.
+
+Then I continue with:
+```javascript
+// Job starts when clock hits the 0 hour, the 0 minute
+const job = cron.job('0 0 * * *', () => {
+  setFestivalData()
+})
+
+Festival.findOne().then(latestFestival => {
+  const latestFestivalUpdate = latestFestival ? Number(latestFestival.timestamp) : null
+  const day = 1000 * 60 * 60 * 24
+  const isRecentlyUpdated = Date.now() - day < latestFestivalUpdate
+
+  if (!isRecentlyUpdated || !latestFestivalUpdate) {
+    setFestivalData()
+  }
+})
+
+export default job.start()
+```
+The first code block is calling the cron job function. If the clock hits 00:00, the function ```setFestivalData()``` will be called. It could happen that the server has been sleeping, which can happen if it is not visited in a while. This can be the case when hosting on Heroku, and you don’t want to pay for an active Dyno. If this is the case, it could happen that the festival data is older than 1 day, and therefore outdated. With the following code I check the database for the last entry in the database. This entry has an timestamp of the last time it’s updated. If the timestamp is older than 1 day, or there is no database entry found, ```setFestivalData()``` will also be called.
+
+The ```setFestivalData()``` function starts with:
+```javascript
+const setFestivalData = async () => {
+  try {
+    puppeteer.launch().then(async browser => {
+      const page = await browser.newPage()
+```
+As you can see, the function as an async function. This means that I can use async await to handle code which still has to be completed. There is a change that Puppeteer could ran into some errors. Therefore I use a try / catch block, to handle this. At last I tell Puppeteer to open a new page, where I can start the scraping.
+
+The code continues with:
+```javascript
+let mergedData = []
+
+      for (const [i, genre] of musicGenres.entries()) {
+        await page.goto(`https://festivalfans.nl/events/${genre}/`)
+
+        const data = await page.evaluate(() =>
+          [...document.querySelectorAll('div.ev2page script')].map(elem => elem.innerText),
+        )
+
+        const shortenedData = data.slice(0, 5)
+```
+At the top of, I declare a variable where I will store all the scraped data in, before I send it to the database. After that, I need to scrape 11 different pages. That’s the reason why I use the for of loop. This loop will loop over all genres. I give it two parameters, one of them is the name of the genre and the other one is the index of the loop. This is useful to see if the loop is on the last index.
+
+After that, I tell Puppeteer to go to a specific link, which in my case will be looped over. 
+On that page, I will grab the content I need with the ```evaluate()``` function. In this function use the querySelector to get the right containers, with the script tags. The data in this script tag will be retrieved with the innerHTML function, and will be returned all together to the data variable.
+
+I only want the first 5 festivals, so therefore I shorten the data array to the first five elements.
+
+After that I need to clean this array, and I do that like this:
+```javascript
+shortenedData.forEach(entry => {
+          const parsedData = JSON.parse(entry)
+          const { name: festivalName, description, startDate } = parsedData
+          const { name: locationName } = parsedData.location
+          const { addressLocality: address } = parsedData.location.address
+          const { latitude, longitude } = parsedData.location.geo
+          const { price, priceCurrency } = parsedData.offers
+```
+Once again, I loop over all entries of this array. The data I received is JSON, and I need to parse this in order to strip it. After that I use a desctructuring method to get all the needed data in a variable.
+
+After the restructuring, I want to setup the object that I want to return, as follows:
+```javascript
+// ISO date to timestamp https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse
+          const newData = {
+            genre: genre,
+            data: {
+              festivalName,
+              description,
+              startDate: Date.parse(startDate),
+              location: {
+                locationName,
+                address,
+                latitude,
+                longitude,
+              },
+              price,
+              priceCurrency,
+            },
+          }
+
+          mergedData.push(newData)
+          return
+        })
+```
+The data will be restructured the way I want it to be. For the startDate, I use a ```Date.parse()``` function to convert the ISO date to a useable timestamp. After creating this new object, I push the object in the earlier mentioned mergedData array.
+
+Now that I get this mergedData array filled, I want to store it. This happens as follows:
+```javascript
+// when done with all loops
+        if (i + 1 === musicGenres.length) {
+          const timestamp = Date.now()
+
+          // delete all old festivals
+          Festival.collection.drop()
+          const newFestival = new Festival({ timestamp, festivals: mergedData })
+
+          // update new festivals
+          newFestival.save()
+        }
+
+```
+As soon as the index of the ```for of``` loop is equal to the length of musicGenres, this code block will be read. I create a timestamp of the current time, to check later on if the data is older than one day. After that I delete the previous festival data out of the database. I create a new variable called newFestival to store the combined data. This variable will be saved in the database using ```newFestival.save()```.
+
+Saving the data in the database will be done with Mongoose. With mongoose you can create a schema of the data you will be saving in the database. This way will be sure that you get the right input types in your data collection. The schema I created looks like this:
+```javascript
+const festivalSchema = new mongoose.Schema({
+  timestamp: Number,
+  festivals: [
+    {
+      genre: String,
+      data: {
+        festivalName: String,
+        description: String,
+        startDate: Number,
+        location: {
+          locationName: String,
+          address: String,
+          latitude: String,
+          longitude: String,
+        },
+        price: String,
+        priceCurrency: String,
+      },
+    },
+  ],
+})
+
+```
+
+Using a schema was also a topic to choose. I never used Mongoose before, but I am happy that I have now. I can see the benefits of using it, and calling or storing data is also a lot easier and safer.
+
+After all this, Puppeteer can be closed, and that will be done like this:
+```javascript
+await browser.close()
+    })
+  } catch (error) {
+    console.log(error)
+  }
+}
+```
+
+To close puppeteer, you need to call the function browser.close(). After that I use the catch block to log the errors I have ran into. In the future, I will make this a bit more useful.
