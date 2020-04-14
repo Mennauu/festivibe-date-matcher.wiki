@@ -28,7 +28,7 @@ After compressing the files look like this:
 
 Only HTML is compressed on the fly. Because it's server-side rendered, we can't actually pre-compress it. 
 
-[Shrink Ray Current](https://www.npmjs.com/package/shrink-ray-current) is used to compress only the HTML. Why? Because it compresses to `Brotli` and if it's not supported it automatically compresses to `GZIP`. That's exactly what we want. 
+[Shrink Ray Current](https://www.npmjs.com/package/shrink-ray-current) is used to compress only the HTML. It compresses to `Brotli` and if `Brotli` is not supported it automatically compresses to `GZIP`. That's exactly what we want. 
 
 By default Shrink Ray Current compresses all assets, so we have to change that to only HTML. We can do that by adding a filter to only compress files that include the `text/html` [Content Type](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Type).
 
@@ -39,6 +39,8 @@ app.use(
   })
 )
 ```
+
+Another functionality of Shrink Ray Current is that the module sets a [ETag response header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/ETag). In this case only for the HTML because of the filter, but that's exactly what we want. You don't want ETags on your assets; browser or memory cache is used to remember assets.
 
 That's it! Shrink Ray Current takes care of the rest.
 
@@ -123,3 +125,10 @@ exports.serveContentTypes = (req, res, next) => {
 ### Results comparison
 
 ![Compression bar chart](https://github.com/Mennauu/pt-team-19-20/blob/development/docs/compression-chart.png?raw=true)
+
+### Feedback
+
+I asked Folkert, student assistent at Project Tech for feedback on this subject and code. He also thought this was the way to go, but the code could be improved. You can split it up in multiple functions to make it more readable he said, also more NULL checks... And he is right!
+
+
+
