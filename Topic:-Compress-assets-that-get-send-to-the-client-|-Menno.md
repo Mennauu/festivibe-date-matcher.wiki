@@ -1,24 +1,6 @@
 _Instead of compressing assets [on the fly](https://whatis.techtarget.com/definition/on-the-fly), I decided to pre-compress assets with [Brotli](https://brotli.org/) and [GZIP](https://www.gzip.org/) and write a middleware function that will serve the compressed files. HTML is compressed on the fly._
 ***
 
-### Compression
-
-Only HTML is compressed on the fly. Because it's server-side rendered, we can't actually pre-compress it. 
-
-[Shrink Ray Current](https://www.npmjs.com/package/shrink-ray-current) is used to compress only the HTML. Why? Because it compresses to `Brotli` and if it's not supported it automatically compresses to `GZIP`. That's exactly what we want. 
-
-By default Shrink Ray Current compresses all assets, so we have to change that to only HTML. We can do that by adding a filter to only compress files that include the `text/html` [Content Type](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Type).
-
-```JavaScript
-app.use(
-  shrinkRay({
-    filter: req => req.headers['accept'].includes(['text/html'])
-  })
-)
-```
-
-That's it! Shrink Ray Current takes care of the rest.
-
 ### Pre-compression
 
 There are many packages out there that allow for pre-compression, like [Compress Brotli](https://www.npmjs.com/package/compress-brotli), [gZipper](https://www.npmjs.com/package/gzipper), [Node GZIP](https://www.npmjs.com/package/node-gzip), [Compression](https://www.npmjs.com/package/compression), but I used [Bread Compressor CLI](https://www.npmjs.com/package/bread-compressor-cli).
@@ -42,6 +24,25 @@ After compressing the files look like this:
 
 ***
 
+### Compression
+
+Only HTML is compressed on the fly. Because it's server-side rendered, we can't actually pre-compress it. 
+
+[Shrink Ray Current](https://www.npmjs.com/package/shrink-ray-current) is used to compress only the HTML. Why? Because it compresses to `Brotli` and if it's not supported it automatically compresses to `GZIP`. That's exactly what we want. 
+
+By default Shrink Ray Current compresses all assets, so we have to change that to only HTML. We can do that by adding a filter to only compress files that include the `text/html` [Content Type](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Type).
+
+```JavaScript
+app.use(
+  shrinkRay({
+    filter: req => req.headers['accept'].includes(['text/html'])
+  })
+)
+```
+
+That's it! Shrink Ray Current takes care of the rest.
+
+***
 
 ### Serve assets
 
