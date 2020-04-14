@@ -128,7 +128,9 @@ exports.serveContentTypes = (req, res, next) => {
 
 ### Feedback
 
-I asked Folkert, student assistent at Project Tech for feedback on this subject and code. He also thought this was the way to go, but the code could be improved. You can split it up in multiple functions to make it more readable he said, also more NULL checks... And he is right!
+I asked Folkert, student assistent at Project Tech for feedback on this subject and code. He also thought this was the way to go, but the code could be improved. He said you could split it up in two middleware functions: one for setting the `content encoding` and one for setting the `content type`
+
+in multiple functions to make it more readable he said, also more NULL checks... And he is right!
 
 
 
