@@ -128,9 +128,66 @@ exports.serveContentTypes = (req, res, next) => {
 
 ### Feedback
 
-I asked Folkert, student assistent at Project Tech for feedback on this subject and code. He also thought this was the way to go, but the code could be improved. He said you could split it up in two middleware functions: one for setting the `content encoding` and one for setting the `content type`
+I asked Folkert, student assistent at Project Tech for feedback on this subject and code. He also thought this was the way to go, but the code could be improved. He said you could split it up in two middleware functions: one for setting the `content encoding` and one for setting the `content type`, since it's better for readability and usability, and I agree! Folkert also mentioned null checks.
 
-in multiple functions to make it more readable he said, also more NULL checks... And he is right!
+First of all, we split up the two middleware functions and call them both in `server.js`.
 
+```javascript
+// Middleware for serving correct content type and encoding header
+app.get(['*.js', '*.css'], type.setContentType, encoding.setContentEncoding)
+```
+
+Folkert also gave coding advice/examples to improve the old code.
+
+Instead of getting the file extension like this.
+
+```JavaScript
+const extensionIndex = req.originalUrl.lastIndexOf('.')
+const extension = req.originalUrl.slice(extensionIndex)
+```
+
+You can get it like this.
+
+```javascript
+// path.extname to get extension of file
+// .substr(1) to remove dot at beginning of extension
+const extension = path.extname(req.originalUrl).substr(1)
+```
+
+End result of serving correct content type:
+
+```JavaScript
+exports.setContentType = (req, res, next) => {
+  const types = {
+    js: 'text/javascript',
+    css: 'text/css'
+  }
+  // path.extname to get extension of file
+  // .substr(1) to remove dot at beginning of extension
+  const extension = path.extname(req.originalUrl).substr(1)
+	
+  if (extension && types[extension]) res.set('Content-Type', types[extension])
+	
+  next()
+}
+```
+
+Checking for `Brotli` or `GZIP` support was changed in setting the correct content type:
+
+```JavaScript
+exports.setContentEncoding = (req, res, next) => {
+  const encodeHeader = req.headers['accept-encoding']
+  const encoding = findOneInString(['br', 'gzip'], encodeHeader)
+	
+  if (!encoding) return next()
+	
+  req.url = `${req.url}.${encoding}`
+  res.set('Content-Encoding', encoding)
+	
+  next()
+}
+```
+
+`findOneInString` returns the first string from the array that is in the given string. So if the browser supports `Brotli` it will return `br`.
 
 
