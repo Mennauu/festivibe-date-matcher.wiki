@@ -114,7 +114,14 @@ app.use('/register-user', createAccountLimiter)
 ```
 
 The function is thereafter assigned to the registering an account endpoint.
- 
+
+# Resources
+
+[Brute force attack](https://www.varonis.com/blog/brute-force-attack/)
+[Tools](https://www.yeahhub.com/top-10-popular-bruteforce-hacking-tools-2019/)
+[Brute force attack source 2](https://www.kaspersky.com/resource-center/definitions/brute-force-attack)
+[Express-rate-limit](https://www.npmjs.com/package/express-rate-limit)
+[Rate-limiter-flexible](https://www.npmjs.com/package/rate-limiter-flexible)
 
 
 
