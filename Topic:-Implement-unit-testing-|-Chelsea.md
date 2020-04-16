@@ -123,7 +123,7 @@ But this is actually something we want to see so we can improve our code! It thr
 ## Conclusion
 My unit tests can be found [here](https://github.com/chelseadoeleman/dating-app-feature). The reason it isn't included in the code is because I had some issues with **babel**. I was unable to run my test script to see how unit testing works. This was because the code needed to be compiled with **babel**. It was like a never ending cycle of errors that were thrown at me, so to still show something I decided to implement unit testing into my own feature. With the little time I had left it's nowhere near as good as I wanted it to be, but I did learn a lot from unit testing, hence the reason why I chose to do it in the first place! 
 
-I did struggle a bit with differentiating unit test and integration test, because sometimes and especially when trying to write a check for my routes it something felt more like integration testing, instead of unit testing.  
+I did struggle a bit with differentiating unit test and integration test, because sometimes and especially when trying to write a check for my routes it something felt more like integration testing, instead of unit testing. Also I found that a lot of the resources were kinda old mostly 2018 and some even before that.  
 
 We often forget how important it is to test your code, so even though it's a bit of a hassle I do want to try to use it a lot more! Also practice makes perfect, so hopefully it will turn out much better 😊.
 <hr>
