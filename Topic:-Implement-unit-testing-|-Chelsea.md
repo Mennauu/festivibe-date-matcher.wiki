@@ -140,5 +140,6 @@ We often forget how important it is to test your code, so even though it's a bit
 * [RegeneratorRuntime](https://babeljs.io/docs/en/babel-polyfill/)
 * [Babel and Mocha](https://dev.to/bnorbertjs/my-nodejs-setup-mocha--chai-babel7-es6-43ei)
 * [Running test script with mocha](https://mochajs.org/#usage)
+* [Should chai error](https://stackoverflow.com/questions/43975055/how-to-resolve-cannot-read-property-should-of-undefined-in-chai)
 
 
