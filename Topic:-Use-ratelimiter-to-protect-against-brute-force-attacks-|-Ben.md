@@ -89,6 +89,31 @@ app.post(
 ```
 
 This function thereafter assigned to the login post request. 
+
+```javascript
+
+// Create account limit
+const createAccountLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000 * 24, // Time window of 24 hours
+  max: 3, // Limit each ip to 3 requests per windowMS (24 hours)
+  delayMs: 0, // Delaying is disabled - full speed until requests by ip have reached the limit
+  handler: function(req, res) {
+    res.render('error')
+  },
+})
+
+```
+
+For the registering an account endpoint I create a rate limit function where an ip address is limited to creating three accounts within a time period of 24 hours. When this max limit is error page gets rendered. 
+
+```javascript
+
+// Rate limit on endpoints
+app.use('/register-user', createAccountLimiter)
+
+```
+
+The function is thereafter assigned to the registering an account endpoint.
  
 
 
