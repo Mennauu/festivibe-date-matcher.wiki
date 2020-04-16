@@ -54,6 +54,41 @@ After that I tried the the express-rate-limit package and it seemed much more si
 
 # Implementation of rate-limiting in our application
 
+For the implementation of rate-limiting I created two functions that would defend against brute force attacks on two different endpoints. These two being the registering of a account and logging in. 
+
+```javascript
+
+// Log in limit
+const logInLimit = rateLimit({
+  windowMs: 60 * 60 * 1000 * 24, // Time window of 24 hours
+  max: 100, // Limit each ip to 100 requests per windowMS (1 hour)
+  delayMs: 0, // Delaying is disabled - full speed until requests by ip have reached the limit
+  handler: function(req, res) {
+    res.render('error')
+  },
+})
+
+```
+
+For the login endpoint I created a function that gives a ip address a max limit of 100 requests in a time window of 24 hours. If the max limit is reached within the specified time window the handler renders the error page and locks the ip address out of logging in. 
+
+```javascript
+
+app.post(
+  '/login-authenticate',
+  logInLimit,
+  auth.authenticate('local', {
+    successRedirect: '/home',
+    failureRedirect: '/login',
+    failureFlash: loginFail,
+    successFlash: loginSucces,
+    session: true,
+  }),
+)
+
+```
+
+This function thereafter assigned to the login post request. 
  
 
 
