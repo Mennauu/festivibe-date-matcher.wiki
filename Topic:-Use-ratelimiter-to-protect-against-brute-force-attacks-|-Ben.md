@@ -47,7 +47,7 @@ After searching online I found that there are many packages with different featu
 
 Essentially these packages can do the same thing, but rate-limiter-flexible has more features and has a wider range of storage options. The first package I tried was rate-limiter-flexible because I saw that it supported storage with mongoose and it had an extensive wiki on how rate-limiter-flexible can be implemented on certain endpoints. These were the following things I encountered while trying to make a limiter function using this package:
 
-* I couldn't get to use my rate limiter function in rate-limiter-flexible to connect to the mongoose store.
+* I couldn't get to  my rate limiter function in rate-limiter-flexible to connect to the mongoose store.
 * The wiki of this package was indeed extensive but it provided examples that were way to complex for me and I could hardly understand it. 
 
 After that I tried the the express-rate-limit package and it seemed much more simple to me and I could actually understand what they were explaining on the wiki page on how you can implement rate limiting on your application with this package. I discovered that with this package you automatically get the remote address of a user without having to specify this in the function itself. This was something I had to do in rate-limiter-flexible and I encountered many errors with it, mainly due to me not understanding it. Express-rate-limit also supports using process memory for storage and in case you want to use a remote storage this is possible as well. So if the rate limiting functions are required to get more complex in the future this package provides the features to make it possible. 
