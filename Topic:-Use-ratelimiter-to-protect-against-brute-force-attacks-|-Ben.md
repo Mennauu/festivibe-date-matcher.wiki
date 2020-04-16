@@ -52,7 +52,7 @@ Essentially these packages can do the same thing, but rate-limiter-flexible has 
 
 After that I tried the the express-rate-limit package and it seemed much more simple to me and I could actually understand what they were explaining on the wiki page on how you can implement rate limiting on your application with this package. I discovered that with this package you automatically get the remote address of a user without having to specify this in the function itself. This was something I had to do in rate-limiter-flexible and I encountered many errors with it, mainly due to me not understanding it. Express-rate-limit also supports using process memory for storage and in case you want to use a remote storage this is possible as well. So if the rate limiting functions are required to get more complex in the future this package provides the features to make it possible. 
 
-# Implementation of rate-limiting in our application
+# Implementation of rate-limiting
 
 For the implementation of rate-limiting I created two functions that would defend against brute force attacks on two different endpoints. These two being the registering of a account and logging in. 
 
